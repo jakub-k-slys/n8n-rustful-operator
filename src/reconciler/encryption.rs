@@ -9,7 +9,7 @@ use kube::{
     ResourceExt,
     api::{Api, ObjectMeta},
 };
-use rand::RngCore;
+use rand::Rng;
 use std::collections::BTreeMap;
 
 pub async fn resolve_encryption_secret<R: ResourceExt>(

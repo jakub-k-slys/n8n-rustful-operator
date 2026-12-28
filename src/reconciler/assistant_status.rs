@@ -25,7 +25,7 @@ pub fn failure_message(d: Option<&Deployment>) -> Option<String> {
         .conditions
         .as_ref()?
         .iter()
-        .find(|c| c.type_ == "ReplicaFailure" && c.status == "True")
+        .find(|c| c.type_.as_deref() == Some("ReplicaFailure") && c.status.as_deref() == Some("True"))
         .and_then(|c| c.message.clone())
 }
 
@@ -62,8 +62,8 @@ mod tests {
                 available_replicas: Some(available),
                 conditions: cond.map(|(t, s, m)| {
                     vec![DeploymentCondition {
-                        type_: t.to_string(),
-                        status: s.to_string(),
+                        type_: Some(t.to_string()),
+                        status: Some(s.to_string()),
                         message: Some(m.to_string()),
                         ..Default::default()
                     }]
