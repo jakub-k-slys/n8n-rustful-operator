@@ -9,6 +9,22 @@ updates:
     directory: "/" # Location of package manifests
     schedule:
       interval: "weekly"
+    # Updates merge on their own, so leave time for a bad release to be pulled.
+    cooldown:
+      default-days: 2
+    groups:
+      # These share types, so they only compile when bumped together.
+      opentelemetry:
+        patterns:
+          - "opentelemetry*"
+          - "tracing-opentelemetry"
+      kube:
+        patterns:
+          - "kube"
+          - "k8s-openapi"
+      patch:
+        update-types:
+          - "patch"
 
   - package-ecosystem: "github-actions"
     directory: "/"
