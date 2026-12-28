@@ -16,7 +16,7 @@ use kube::{
     Client,
     api::{Api, DeleteParams, ObjectMeta, Patch, PatchParams, PostParams},
 };
-use rand::RngCore;
+use rand::Rng;
 use std::collections::BTreeMap;
 
 pub struct SandboxKeys {

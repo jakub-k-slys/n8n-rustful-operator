@@ -615,7 +615,8 @@ async fn deployment_image_pull_secret(w: &mut E2eWorld, deployment: String, secr
                     return false;
                 };
                 dep.spec
-                    .and_then(|sp| sp.template.spec)
+                    .template
+                    .spec
                     .and_then(|ps| ps.image_pull_secrets)
                     .map(|ips| ips.iter().any(|r| r.name == s))
                     .unwrap_or(false)
@@ -652,7 +653,7 @@ async fn deployment_pod_config(
                     .get_opt(&d)
                     .await
                     .unwrap()
-                    .and_then(|dep| dep.spec)
+                    .map(|dep| dep.spec)
                     .and_then(|s| s.template.spec)
                 else {
                     return false;
@@ -686,7 +687,7 @@ async fn deployment_pod_fs_group(w: &mut E2eWorld, deployment: String, fs_group:
                 api.get_opt(&d)
                     .await
                     .unwrap()
-                    .and_then(|dep| dep.spec)
+                    .map(|dep| dep.spec)
                     .and_then(|s| s.template.spec)
                     .and_then(|ps| ps.security_context)
                     .and_then(|sc| sc.fs_group)
@@ -714,7 +715,7 @@ async fn deployment_strategy(w: &mut E2eWorld, deployment: String, strategy: Str
                 api.get_opt(&d)
                     .await
                     .unwrap()
-                    .and_then(|dep| dep.spec)
+                    .map(|dep| dep.spec)
                     .and_then(|s| s.strategy)
                     .and_then(|st| st.type_)
                     .map(|t| t == strategy)
@@ -746,7 +747,8 @@ async fn deployment_resources(w: &mut E2eWorld, deployment: String, cpu: String,
                 };
                 let Some(c) = dep
                     .spec
-                    .and_then(|s| s.template.spec)
+                    .template
+                    .spec
                     .and_then(|ps| ps.containers.into_iter().next())
                 else {
                     return false;
@@ -1003,7 +1005,7 @@ async fn apply_db_type_mismatch(w: &mut E2eWorld, name: String, type_: String) {
 }
 
 fn deployment_env_var(dep: &Deployment, var: &str) -> Option<k8s_openapi::api::core::v1::EnvVar> {
-    let containers = dep.spec.as_ref()?.template.spec.as_ref()?.containers.clone();
+    let containers = dep.spec.template.spec.as_ref()?.containers.clone();
     let env = containers.first().and_then(|c| c.env.clone()).unwrap_or_default();
     env.into_iter().find(|e| e.name == var)
 }
@@ -1092,7 +1094,7 @@ async fn deployment_mounts_pvc(w: &mut E2eWorld, name: String, pvc: String, path
                     .get_opt(&d)
                     .await
                     .unwrap()
-                    .and_then(|dep| dep.spec)
+                    .map(|dep| dep.spec)
                     .and_then(|s| s.template.spec)
                 else {
                     return false;
@@ -1122,7 +1124,7 @@ async fn deployment_mounts_pvc(w: &mut E2eWorld, name: String, pvc: String, path
 async fn deployment_mounts_secret(w: &mut E2eWorld, name: String, secret: String, path: String) {
     let api: Api<Deployment> = Api::namespaced(w.client().clone(), NS);
     let dep = api.get(&name).await.expect("Deployment");
-    let pod_spec = dep.spec.and_then(|s| s.template.spec).expect("pod spec");
+    let pod_spec = dep.spec.template.spec.expect("pod spec");
     let vol = pod_spec
         .volumes
         .unwrap_or_default()
@@ -1176,7 +1178,8 @@ async fn deployment_selects_label(w: &mut E2eWorld, name: String, key: String, v
     let dep = api.get(&name).await.expect("Deployment");
     let selector = dep
         .spec
-        .and_then(|s| s.selector.match_labels)
+        .selector
+        .match_labels
         .expect("Deployment.spec.selector.matchLabels missing");
     let got = selector
         .get(&key)
@@ -1674,7 +1677,7 @@ async fn deployment_has_replicas(w: &mut E2eWorld, name: String, replicas: i32) 
         async move {
             let api: Api<Deployment> = Api::namespaced(client, NS);
             match api.get_opt(&n).await.unwrap() {
-                Some(d) => d.spec.and_then(|s| s.replicas) == Some(replicas),
+                Some(d) => d.spec.replicas == Some(replicas),
                 None => false,
             }
         }
@@ -2131,7 +2134,8 @@ async fn deployment_runs_command(w: &mut E2eWorld, name: String, command: String
             match api.get_opt(&n).await.unwrap() {
                 Some(d) => {
                     d.spec
-                        .and_then(|s| s.template.spec)
+                        .template
+                        .spec
                         .and_then(|s| s.containers.into_iter().next())
                         .and_then(|c| c.command)
                         == Some(exp.clone())
@@ -2157,7 +2161,8 @@ async fn deployment_runs_image(w: &mut E2eWorld, name: String, image: String) {
             match api.get_opt(&n).await.unwrap() {
                 Some(d) => {
                     d.spec
-                        .and_then(|s| s.template.spec)
+                        .template
+                        .spec
                         .and_then(|s| s.containers.into_iter().next())
                         .and_then(|c| c.image)
                         == Some(img.clone())
